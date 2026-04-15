@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | PetroFlow</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    body{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .card-auth{max-width:470px;width:100%;border:none;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.18)}
+    .brand{font-weight:800;font-size:1.5rem}.muted-small{font-size:.92rem;color:#6c757d}
+    .btn-auth{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border:none}
+  </style>
+</head>
+<body>
+  <div class="card card-auth p-4 p-md-5">
+    <div class="text-center mb-4">
+      <img src="assets/logo.jfif" alt="PetroFlow" style="height:72px;width:72px;border-radius:50%;object-fit:cover" class="mb-3">
+      <div class="brand">PetroFlow Login</div>
+      <div class="muted-small">Super admin, admin, manager, and employee access</div>
+    </div>
+
+    <div id="alert-container"></div>
+
+    <form id="loginForm">
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input class="form-control form-control-lg" type="email" id="email" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input class="form-control form-control-lg" type="password" id="password" required>
+      </div>
+      <button class="btn btn-auth btn-lg text-white w-100" id="loginBtn" type="submit">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+      </button>
+    </form>
+
+    <div class="d-flex justify-content-between mt-4 small">
+      <a href="signup.html" class="text-decoration-none">Create account</a>
+      <a href="forgot-password.html" class="text-decoration-none">Forgot password?</a>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/rbac.js"></script>
+  <script>
+    const alertContainer = document.getElementById('alert-container');
+
+    function showAlert(message, type='danger') {
+      alertContainer.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+    }
+
+    function queryReasonMessage() {
+      const params = new URLSearchParams(window.location.search);
+      const reason = params.get('reason');
+      if (reason === 'pending') return 'Your account is waiting for approval by super admin or admin.';
+      if (reason === 'rejected') return 'Your account request was rejected. Please contact super admin.';
+      if (reason === 'forbidden') return 'You do not have permission to open that page.';
+      if (reason === 'profile-missing') return 'User profile was not created yet. Please contact support.';
+      return '';
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const reasonMessage = queryReasonMessage();
+      if (reasonMessage) showAlert(reasonMessage, 'warning');
+
+      try {
+        const session = await window.PetroRBAC.getSession();
+        if (session) {
+          const profile = await window.PetroRBAC.getProfile().catch(() => null);
+          if (profile?.account_status === 'approved') {
+            window.location.replace('index.html');
+          }
+        }
+      } catch (e) {}
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing in...';
+
+      try {
+        const sb = await window.PetroRBAC.waitForSupabase();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+
+        const profile = await window.PetroRBAC.getProfile(true);
+        if (!profile) throw new Error('Profile not found after login.');
+        if (profile.account_status !== 'approved') {
+          await sb.auth.signOut();
+          throw new Error(profile.account_status === 'pending' ? 'Your account is pending approval.' : 'Your account is not active.');
+        }
+
+        showAlert('Login successful. Redirecting...', 'success');
+        setTimeout(() => window.location.replace('index.html'), 700);
+      } catch (error) {
+        showAlert(error.message || 'Login failed.', 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-2"></i>Sign In';
+      }
+    });
+  </script>
+</body>
+</html>

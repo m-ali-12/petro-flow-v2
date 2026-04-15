@@ -1,0 +1,31 @@
+<style>
+.navbar.bg-gradient{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%)!important;box-shadow:0 2px 20px rgba(102,126,234,.25)!important}
+.navbar .nav-link{color:rgba(255,255,255,.9)!important;border-radius:10px;padding:.45rem .75rem!important}
+.navbar .nav-link.active,.navbar .nav-link:hover{background:rgba(255,255,255,.16);color:#fff!important}
+</style>
+<nav class="navbar navbar-expand-lg navbar-dark bg-gradient sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="index.html">PetroFlow</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="index.html" data-page="index">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="customers.html" data-page="customers">Customers</a></li>
+        <li class="nav-item"><a class="nav-link" href="transactions.html" data-page="transactions">Transactions</a></li>
+        <li class="nav-item"><a class="nav-link" href="daily-readings.html" data-page="daily-readings">Daily Readings</a></li>
+        <li class="nav-item"><a class="nav-link" href="stock.html" data-page="stock">Stock</a></li>
+        <li class="nav-item"><a class="nav-link" href="reports.html" data-page="reports">Reports</a></li>
+        <li class="nav-item" data-role-guard="super_admin,admin"><a class="nav-link" href="settings.html" data-page="settings">Settings</a></li>
+        <li class="nav-item" data-role-guard="super_admin,admin,manager"><a class="nav-link" href="bank-deposits.html" data-page="bank-deposits">Bank Deposits</a></li>
+        <li class="nav-item" data-role-guard="super_admin,admin"><a class="nav-link" href="user-management.html" data-page="user-management">User Management</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2 text-white small">
+        <div class="text-end me-2 d-none d-lg-block">
+          <div id="user-name-display" class="fw-semibold">User</div>
+          <div><span id="user-role-display">employee</span> · <span id="pump-name-display">Pump</span></div>
+        </div>
+        <button class="btn btn-light btn-sm" id="logout-btn"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+      </div>
+    </div>
+  </div>
+</nav>

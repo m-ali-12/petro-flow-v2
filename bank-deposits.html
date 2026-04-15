@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bank Deposits | PetroFlow</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body data-page="bank-deposits">
+  <div id="navbar-placeholder"></div>
+  <div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+      <div>
+        <h2 class="mb-1">Daily Sale Bank Deposits</h2>
+        <p class="text-muted mb-0">Split one day’s cash sale into multiple banks with month-wise entry support.</p>
+      </div>
+    </div>
+
+    <div id="bd-alert"></div>
+
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-header bg-light fw-semibold">Add bank account</div>
+          <div class="card-body">
+            <form id="bankForm">
+              <div class="mb-3"><label class="form-label">Bank name</label><input class="form-control" id="bankName" required></div>
+              <div class="mb-3"><label class="form-label">Account title</label><input class="form-control" id="accountTitle"></div>
+              <div class="mb-3"><label class="form-label">Account number</label><input class="form-control" id="accountNumber"></div>
+              <div class="mb-3"><label class="form-label">Opening balance</label><input type="number" step="0.01" class="form-control" id="openingBalance" value="0"></div>
+              <button class="btn btn-primary w-100" type="submit">Save bank account</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-light fw-semibold">New deposit entry</div>
+          <div class="card-body">
+            <form id="depositForm" class="row g-3">
+              <div class="col-md-4"><label class="form-label">Deposit date</label><input type="date" class="form-control" id="depositDate" required></div>
+              <div class="col-md-4"><label class="form-label">Accounting month</label><input type="month" class="form-control" id="accountingMonth" required></div>
+              <div class="col-md-4"><label class="form-label">Total daily sale</label><input type="number" step="0.01" class="form-control" id="totalSale" required></div>
+              <div class="col-md-6"><label class="form-label">Bank account</label><select class="form-select" id="bankAccountId" required></select></div>
+              <div class="col-md-3"><label class="form-label">Deposit amount</label><input type="number" step="0.01" class="form-control" id="depositAmount" required></div>
+              <div class="col-md-3"><label class="form-label">Source type</label>
+                <select class="form-select" id="sourceType"><option value="daily_sale">Daily sale</option><option value="previous_balance">Previous balance</option><option value="other">Other</option></select>
+              </div>
+              <div class="col-12"><label class="form-label">Notes</label><input class="form-control" id="depositNotes"></div>
+              <div class="col-12 d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Save deposit</button>
+                <button class="btn btn-outline-secondary" type="button" id="refreshDeposits">Refresh</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-header bg-light fw-semibold">Recent deposits</div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>Date</th><th>Month</th><th>Bank</th><th>Amount</th><th>Status</th><th>Notes</th></tr></thead>
+              <tbody id="depositRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/rbac.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/bank-deposits.js"></script>
+</body>
+</html>
